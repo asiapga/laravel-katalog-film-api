@@ -156,12 +156,12 @@ Postman:
 | No. | Skenario | Screenshot |
 |---|---|---|
 | 1 | Registrasi berhasil | [01_register_berhasil.png](docs/screenshots/01_register_berhasil.png) |
-| 2 | Registrasi email duplikat | Bukti menyusul; screenshot perlu diulang |
+| 2 | Registrasi email duplikat | [02_register_email_duplikat.png](docs/screenshots/02_register_email_duplikat.png) |
 | 3 | Login berhasil | [03_login_berhasil.png](docs/screenshots/03_login_berhasil.png) |
 | 4 | Login password salah | [04_login_password_salah.png](docs/screenshots/04_login_password_salah.png) |
 | 5 | Daftar film | [05_daftar_film.png](docs/screenshots/05_daftar_film.png) |
 | 6 | Detail film | [06_detail_film.png](docs/screenshots/06_detail_film.png) |
-| 7 | Tambah tanpa token | Bukti menyusul; screenshot perlu diulang |
+| 7 | Tambah tanpa token | [07_tambah_tanpa_token.png](docs/screenshots/07_tambah_tanpa_token.png) |
 | 8 | Tambah dengan token | [08_tambah_dengan_token.png](docs/screenshots/08_tambah_dengan_token.png) |
 | 9 | Tambah tidak valid | [09_tambah_data_tidak_valid.png](docs/screenshots/09_tambah_data_tidak_valid.png) |
 | 10 | PUT film | [10_update_put.png](docs/screenshots/10_update_put.png) |
@@ -170,9 +170,9 @@ Postman:
 | 13 | Hapus film | [13_hapus_film.png](docs/screenshots/13_hapus_film.png) |
 | 14 | Film setelah dihapus | [14_film_setelah_dihapus.png](docs/screenshots/14_film_setelah_dihapus.png) |
 | 15 | Profile token valid | [15_profile_token_valid.png](docs/screenshots/15_profile_token_valid.png) |
-| 16 | Profile token palsu | Bukti menyusul; screenshot perlu diulang |
+| 16 | Profile token palsu | [16_profile_token_palsu.png](docs/screenshots/16_profile_token_palsu.png) |
 | 17 | Logout | [17_logout.png](docs/screenshots/17_logout.png) |
-| 18 | Profile setelah logout | Bukti menyusul; screenshot perlu diulang |
+| 18 | Profile setelah logout | [18_profile_setelah_logout.png](docs/screenshots/18_profile_setelah_logout.png) |
 
 ## Keamanan
 
