@@ -1,0 +1,105 @@
+{
+  "info": {
+    "name": "Katalog Film API - 18 Skenario",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "auth_token", "value": ""},
+    {"key": "film_id", "value": ""},
+    {"key": "test_email", "value": "mahasiswa.demo@example.com"},
+    {"key": "test_password", "value": "password123"}
+  ],
+  "item": [
+    {
+      "name": "1. Registrasi berhasil",
+      "request": {"method": "POST", "header": [{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}], "url": "{{base_url}}/api/register", "body": {"mode":"raw","raw":"{\n \"name\":\"Mahasiswa Demo\",\n \"email\":\"{{test_email}}\",\n \"password\":\"{{test_password}}\",\n \"password_confirmation\":\"{{test_password}}\"\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 201', function(){pm.response.to.have.status(201);});","var json=pm.response.json();","if(json.access_token){pm.collectionVariables.set('auth_token',json.access_token);}","if(json.user && json.user.email){pm.collectionVariables.set('test_email',json.user.email);}"],"type":"text/javascript"}}]
+    },
+    {
+      "name": "2. Registrasi email duplikat",
+      "request": {"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}],"url":"{{base_url}}/api/register","body":{"mode":"raw","raw":"{\n \"name\":\"Mahasiswa Demo\",\n \"email\":\"{{test_email}}\",\n \"password\":\"{{test_password}}\",\n \"password_confirmation\":\"{{test_password}}\"\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 422', function(){pm.response.to.have.status(422);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"3. Login berhasil",
+      "request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}],"url":"{{base_url}}/api/login","body":{"mode":"raw","raw":"{\n \"email\":\"{{test_email}}\",\n \"password\":\"{{test_password}}\"\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200', function(){pm.response.to.have.status(200);});","var json=pm.response.json();","pm.collectionVariables.set('auth_token',json.access_token);"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"4. Login password salah",
+      "request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}],"url":"{{base_url}}/api/login","body":{"mode":"raw","raw":"{\n \"email\":\"{{test_email}}\",\n \"password\":\"password-salah\"\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 401', function(){pm.response.to.have.status(401);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"5. Menampilkan seluruh data",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"}],"url":"{{base_url}}/api/films"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200', function(){pm.response.to.have.status(200);});","var json=pm.response.json();","if(json.data && json.data.length){pm.collectionVariables.set('film_id',json.data[0].id);}"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"6. Menampilkan detail data",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"}],"url":"{{base_url}}/api/films/{{film_id}}"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200 atau seed film_id belum diset', function(){pm.expect([200,404]).to.include(pm.response.code);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"7. Menambah data tanpa token",
+      "request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"}],"url":"{{base_url}}/api/films","body":{"mode":"raw","raw":"{\n \"title\":\"Test Tanpa Token\",\n \"genre\":\"Drama\",\n \"duration\":100\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 401', function(){pm.response.to.have.status(401);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"8. Menambah data dengan token",
+      "request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/films","body":{"mode":"raw","raw":"{\n \"title\":\"The Test Movie\",\n \"genre\":\"Drama\",\n \"duration\":98\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 201', function(){pm.response.to.have.status(201);});","var json=pm.response.json();","if(json.data && json.data.id){pm.collectionVariables.set('film_id',json.data.id);}"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"9. Menambah data tidak valid",
+      "request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/films","body":{"mode":"raw","raw":"{\n \"title\":\"\",\n \"genre\":\"A\",\n \"duration\":0\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 422', function(){pm.response.to.have.status(422);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"10. PUT seluruh data",
+      "request":{"method":"PUT","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/films/{{film_id}}","body":{"mode":"raw","raw":"{\n \"title\":\"The Test Movie Updated\",\n \"genre\":\"Sci-Fi\",\n \"duration\":105\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200', function(){pm.response.to.have.status(200);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"11. PATCH sebagian data",
+      "request":{"method":"PATCH","header":[{"key":"Accept","value":"application/json"},{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/films/{{film_id}}","body":{"mode":"raw","raw":"{\n \"duration\":110\n}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200', function(){pm.response.to.have.status(200);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"12. Mengakses ID tidak tersedia",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"}],"url":"{{base_url}}/api/films/99999"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 404', function(){pm.response.to.have.status(404);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"13. Menghapus data",
+      "request":{"method":"DELETE","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/films/{{film_id}}"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 204', function(){pm.response.to.have.status(204);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"14. Mengakses data setelah dihapus",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"}],"url":"{{base_url}}/api/films/{{film_id}}"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 404', function(){pm.response.to.have.status(404);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"15. Profile token valid",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/profile"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200', function(){pm.response.to.have.status(200);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"16. Profile token palsu",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer token-palsu-123"}],"url":"{{base_url}}/api/profile"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 401', function(){pm.response.to.have.status(401);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"17. Logout",
+      "request":{"method":"POST","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/logout"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 200', function(){pm.response.to.have.status(200);});"],"type":"text/javascript"}}]
+    },
+    {
+      "name":"18. Profile setelah logout",
+      "request":{"method":"GET","header":[{"key":"Accept","value":"application/json"},{"key":"Authorization","value":"Bearer {{auth_token}}"}],"url":"{{base_url}}/api/profile"},
+      "event":[{"listen":"test","script":{"exec":["pm.test('Status 401', function(){pm.response.to.have.status(401);});"],"type":"text/javascript"}}]
+    }
+  ]
+}
